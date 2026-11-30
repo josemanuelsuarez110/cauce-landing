@@ -83,7 +83,7 @@ export default async function DashboardPage({ searchParams }: Props) {
     : { data: [], error: null };
 
   return (
-    <main className="mx-auto min-h-screen max-w-5xl px-6 py-12">
+    <main className="cauce-dashboard mx-auto min-h-screen max-w-5xl px-6 py-12">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-6">
         <div>
           <Link href="/" className="text-sm text-blue-600 hover:underline">CAUCE</Link>
@@ -253,6 +253,18 @@ export default async function DashboardPage({ searchParams }: Props) {
                       {" · "}{entity.country_code}{" · "}{entity.functional_currency_code}
                     </p>
                     <p className="text-xs text-gray-500">{entity.status}</p>
+
+                    <nav aria-label={`Módulos de ${entity.legal_name}`} className="cauce-module-nav mt-5 flex flex-wrap gap-2 border-b border-slate-200 pb-5">
+                      <a href={`#periodos-${entity.id}`}>Períodos</a>
+                      <a href={`#diarios-${entity.id}`}>Diarios</a>
+                      <a href={`#catalogo-${entity.id}`}>Catálogo de cuentas</a>
+                      <a href={`#asientos-${entity.id}`}>Asientos</a>
+                      <a href={`#balance-${entity.id}`}>Balance de comprobación</a>
+                      <a href={`#mayor-${entity.id}`}>Libro mayor</a>
+                      <a href={`#estados-${entity.id}`}>Estados financieros</a>
+                      <a href={`#tesoreria-${entity.id}`}>Tesorería</a>
+                    </nav>
+                   <div id={`periodos-${entity.id}`} className="cauce-module-anchor scroll-mt-24" aria-label="Períodos contables">
                    <AccountingPeriods
                      workspaceId={workspace.id}
                      entityId={entity.id}
@@ -272,6 +284,8 @@ export default async function DashboardPage({ searchParams }: Props) {
                      canManage={manageableWorkspaceIds.has(workspace.id) && !membershipsError}
                      loadError={Boolean(periodsError)}
                    />
+                   </div>
+                   <div id={`diarios-${entity.id}`} className="cauce-module-anchor scroll-mt-24" aria-label="Diarios contables">
                    <AccountingJournals
                      workspaceId={workspace.id}
                      entityId={entity.id}
@@ -291,32 +305,44 @@ export default async function DashboardPage({ searchParams }: Props) {
                      canManage={manageableWorkspaceIds.has(workspace.id) && !membershipsError}
                      loadError={Boolean(journalsError)}
                    />
+                   </div>
+                   <div id={`catalogo-${entity.id}`} className="cauce-module-anchor scroll-mt-24" aria-label="Catálogo de cuentas">
                    <ChartOfAccounts
                      workspaceId={workspace.id}
                      entityId={entity.id}
                      canCreate={manageableWorkspaceIds.has(workspace.id) && !membershipsError}
                    />
+                   </div>
+                   <div id={`asientos-${entity.id}`} className="cauce-module-anchor scroll-mt-24" aria-label="Asientos contables">
                    <AccountingEntries
                      workspaceId={workspace.id}
                      entityId={entity.id}
                      canEdit={editableEntryWorkspaceIds.has(workspace.id) && !membershipsError}
                    />
+                   </div>
+                   <div id={`balance-${entity.id}`} className="cauce-module-anchor scroll-mt-24" aria-label="Balance de comprobación">
                    <AccountingTrialBalance
                      workspaceId={workspace.id}
                      entityId={entity.id}
                      currencyCode={entity.functional_currency_code}
                    />
+                   </div>
+                   <div id={`mayor-${entity.id}`} className="cauce-module-anchor scroll-mt-24" aria-label="Libro mayor">
                    <AccountingGeneralLedger
                      workspaceId={workspace.id}
                      entityId={entity.id}
                      currencyCode={entity.functional_currency_code}
                    />
+                   </div>
+                   <div id={`estados-${entity.id}`} className="cauce-module-anchor scroll-mt-24" aria-label="Estados financieros">
                    <AccountingFinancialStatements
                      workspaceId={workspace.id}
                      entityId={entity.id}
                      currencyCode={entity.functional_currency_code}
                    />
+                   </div>
 
+                   <div id={`tesoreria-${entity.id}`} className="cauce-module-anchor scroll-mt-24" aria-label="Tesorería">
                    <Treasury
 
                      workspaceId={workspace.id}
@@ -330,6 +356,7 @@ export default async function DashboardPage({ searchParams }: Props) {
                      canOperate={editableEntryWorkspaceIds.has(workspace.id) && !membershipsError}
 
                    />
+                   </div>
                   </li>
                 ))}
             </ul>

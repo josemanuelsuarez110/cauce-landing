@@ -141,17 +141,17 @@ export function Calculator() {
   const errors: Errors = outcome.ok ? {} : outcome.errors;
 
   return (
-    <section id="calculadora" aria-labelledby="calc-titulo" className="border-b border-line bg-mint/40">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
-        <h2 id="calc-titulo" className="max-w-2xl font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+    <section id="calculadora" aria-labelledby="calc-titulo" className="border-b border-line bg-[#F3F7FB]">
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
+        <h2 id="calc-titulo" className="max-w-3xl font-display text-3xl font-bold leading-tight tracking-tight text-[#142D4E] sm:text-4xl">
           Compara dos escenarios hipotéticos de rendimiento en una proyección de crecimiento.
         </h2>
-        <p className="mt-3 max-w-2xl text-muted">
+        <p className="mt-4 max-w-2xl text-base leading-7 text-muted">
           El escenario B aplica una reducción hipotética de {HYPOTHETICAL_RATE_REDUCTION_PCT.toString().replace(".", ",")} puntos porcentuales a la tasa anual del escenario A. La comparación no representa una comisión ni una tarifa verificada.
         </p>
 
-        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,380px)_1fr]">
-          <div className="space-y-5">
+        <div className="mt-10 grid items-start gap-6 lg:grid-cols-[minmax(0,360px)_1fr] lg:gap-8">
+          <div className="space-y-5 rounded-2xl border border-[#DFE7EF] bg-white p-5 shadow-sm sm:p-6">
             <Field label="Monto inicial (RD$)" hint="Hasta 10.000.000. Puede ser 0." value={initial} onChange={setInitial} error={errors.initial} />
             <Field label="Aporte mensual (RD$)" hint="Hasta 1.000.000. Puede ser 0." value={monthly} onChange={setMonthly} error={errors.monthly} />
             <Field label="Rendimiento anual estimado" hint="Tasa nominal anual entre 0 % y 25 %, con capitalización mensual. Es una hipótesis, no una promesa." value={rate} onChange={setRate} error={errors.annualRate} suffix="%" />
@@ -177,7 +177,7 @@ export function Calculator() {
             </div>
           </div>
 
-          <div aria-live="polite" className="border border-slate-200 bg-white p-6 text-slate-900">
+          <div aria-live="polite" className="min-w-0 rounded-2xl border border-[#DFE7EF] bg-white p-5 text-slate-900 shadow-sm sm:p-7">
             {outcome.ok ? (
               <>
                 {Number(rate.replace(",", ".")) < HYPOTHETICAL_RATE_REDUCTION_PCT ? (

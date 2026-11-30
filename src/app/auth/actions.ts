@@ -38,7 +38,11 @@ export async function signUpAction(formData: FormData) {
     redirect("/registro?error=validation");
   }
 
-  const siteUrl = process.env.SITE_URL || "http://localhost:3000";
+  const vercelHost = process.env.VERCEL_URL;
+  const siteUrl =
+    process.env.SITE_URL ||
+    (vercelHost ? `https://${vercelHost}` : "") ||
+    (process.env.NODE_ENV === "development" ? "http://localhost:3000" : "");
   let redirectTo: string;
 
   try {

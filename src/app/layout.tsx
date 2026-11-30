@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CAUCE | Proyecto financiero en desarrollo",
+  title: "CAUCE | Finanzas más claras. Decisiones mejores.",
   description:
-    "Conoce la propuesta conceptual de CAUCE y explora una calculadora financiera ilustrativa en pesos dominicanos. Los servicios y registros aún no están habilitados.",
+    "CAUCE: experiencia financiera conceptual para visualizar, organizar y comprender mejor las finanzas en pesos dominicanos.",
   robots: { index: true, follow: true },
   referrer: "strict-origin-when-cross-origin",
 };

@@ -46,20 +46,20 @@ export function Security() {
     <section
       id="seguridad"
       aria-labelledby="seg-titulo"
-      className="border-b border-slate-800"
+      className="border-b border-[#DFE7EF] bg-[#F5F8FC] text-[#172B45]"
     >
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
         <div className="max-w-3xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-emerald-400">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
             Protección y confianza
           </p>
           <h2
             id="seg-titulo"
-            className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl"
+            className="mt-3 max-w-3xl font-display text-3xl font-bold leading-tight tracking-tight text-[#142D4E] sm:text-4xl"
           >
             La seguridad se demuestra, no se presume.
           </h2>
-          <p className="mt-4 leading-relaxed text-muted">
+          <p className="mt-4 max-w-3xl text-base leading-7 text-[#64748B]">
             La confianza en un servicio financiero requiere controles reales,
             procesos documentados y verificaciones independientes. En CAUCE,
             estos requisitos forman parte del trabajo previo a cualquier
@@ -67,14 +67,14 @@ export function Security() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_1fr]">
+        <div className="mt-12 grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
           <ul className="space-y-5">
             {PILLARS.map(({ Icon, title, text }) => (
               <li
                 key={title}
-                className="flex gap-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-5"
+                className="flex gap-4 rounded-2xl border border-[#DFE7EF] bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6"
               >
-                <span className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
+                <span className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF4F0] text-emerald-700">
                   <Icon aria-hidden="true" className="h-5 w-5" />
                 </span>
                 <div>
@@ -87,7 +87,7 @@ export function Security() {
             ))}
           </ul>
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-xl shadow-black/20">
+          <div className="rounded-2xl border border-[#DFE7EF] bg-white p-6 shadow-sm sm:p-7">
             <h3 className="text-lg font-semibold">
               Requisitos previos a una operación real
             </h3>
@@ -101,7 +101,7 @@ export function Security() {
                 <li key={item.title} className="flex gap-4">
                   <span
                     aria-hidden="true"
-                    className="tabular flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/10 text-sm font-semibold text-emerald-300"
+                    className="tabular flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-[#EAF4F0] text-sm font-bold text-emerald-800"
                   >
                     {index + 1}
                   </span>
@@ -117,7 +117,7 @@ export function Security() {
           </div>
         </div>
 
-        <p className="mt-8 border-l-2 border-emerald-500/50 pl-4 text-sm leading-relaxed text-muted">
+        <p className="mt-8 rounded-r-xl border-l-4 border-emerald-600 bg-white px-5 py-4 text-sm leading-relaxed text-[#52657C]">
           CAUCE no presenta certificaciones, auditorías ni mecanismos de
           seguridad como acreditados o implementados sin evidencia verificable.
           Cualquier servicio futuro estará sujeto a las validaciones técnicas,
