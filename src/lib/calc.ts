@@ -1,53 +1,70 @@
 import type { CalculatorInput } from "./validations";
 
-/** Comisión anual supuesta de un proveedor tradicional (ilustrativa, se muestra en la UI). */
-export const TRADITIONAL_FEE_PCT = 1.8;
+/** Reducción hipotética de la tasa anual, expresada en puntos porcentuales. */
+export const HYPOTHETICAL_RATE_REDUCTION_PCT = 1.8;
 
 export interface YearPoint {
   year: number;
-  cauce: number;
-  traditional: number;
+  scenarioA: number;
+  scenarioB: number;
   contributed: number;
 }
 
 export interface Projection {
   points: YearPoint[];
-  finalCauce: number;
-  finalTraditional: number;
+  finalScenarioA: number;
+  finalScenarioB: number;
   contributed: number;
   earnings: number;
-  feesAvoided: number;
+  difference: number;
 }
 
-/** Interés compuesto mensual con aportes al cierre de cada mes. Devuelve null si algo no es finito. */
+/** Interés compuesto mensual con aportes al cierre de cada mes. */
 export function project(input: CalculatorInput): Projection | null {
   const { initial, monthly, annualRate, years } = input;
-  const rCauce = annualRate / 100 / 12;
-  const rTrad = (annualRate - TRADITIONAL_FEE_PCT) / 100 / 12;
 
-  let cauce = initial;
-  let trad = initial;
-  const points: YearPoint[] = [{ year: 0, cauce, traditional: trad, contributed: initial }];
+  const monthlyRateA = annualRate / 100 / 12;
+  const monthlyRateB =
+    (annualRate - HYPOTHETICAL_RATE_REDUCTION_PCT) / 100 / 12;
+
+  let scenarioA = initial;
+  let scenarioB = initial;
+
+  const points: YearPoint[] = [
+    { year: 0, scenarioA, scenarioB, contributed: initial },
+  ];
 
   for (let month = 1; month <= years * 12; month += 1) {
-    cauce = cauce * (1 + rCauce) + monthly;
-    trad = trad * (1 + rTrad) + monthly;
+    scenarioA = scenarioA * (1 + monthlyRateA) + monthly;
+    scenarioB = scenarioB * (1 + monthlyRateB) + monthly;
+
+    if (!Number.isFinite(scenarioA) || !Number.isFinite(scenarioB)) {
+      return null;
+    }
+
     if (month % 12 === 0) {
-      points.push({ year: month / 12, cauce, traditional: trad, contributed: initial + monthly * month });
+      const contributed = initial + monthly * month;
+      if (!Number.isFinite(contributed)) return null;
+
+      points.push({
+        year: month / 12,
+        scenarioA,
+        scenarioB,
+        contributed,
+      });
     }
   }
 
   const contributed = initial + monthly * years * 12;
-  const values = [cauce, trad, contributed];
-  if (!values.every((v) => Number.isFinite(v))) return null;
+  if (!Number.isFinite(contributed)) return null;
 
   return {
     points,
-    finalCauce: cauce,
-    finalTraditional: trad,
+    finalScenarioA: scenarioA,
+    finalScenarioB: scenarioB,
     contributed,
-    earnings: cauce - contributed,
-    feesAvoided: cauce - trad,
+    earnings: scenarioA - contributed,
+    difference: scenarioA - scenarioB,
   };
 }
 

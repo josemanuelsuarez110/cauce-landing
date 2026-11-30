@@ -7,23 +7,36 @@ export default defineConfig([
   ...nextTs,
   {
     rules: {
-      // Reglas de higiene de seguridad (ver CLAUDE.md)
       "no-eval": "error",
       "no-implied-eval": "error",
       "no-new-func": "error",
       "react/no-danger": "error",
       "no-restricted-globals": [
         "error",
-        { name: "localStorage", message: "Prohibido: no almacenar datos en localStorage." },
-        { name: "sessionStorage", message: "Prohibido: no almacenar datos en sessionStorage." },
+        {
+          name: "localStorage",
+          message: "Prohibido: no almacenar datos en localStorage.",
+        },
+        {
+          name: "sessionStorage",
+          message: "Prohibido: no almacenar datos en sessionStorage.",
+        },
       ],
       "no-console": "error",
     },
   },
   {
-    // Único punto autorizado para escribir logs estructurados
     files: ["src/lib/logger.ts"],
-    rules: { "no-console": "off" },
+    rules: {
+      "no-console": "off",
+    },
   },
-  globalIgnores([".next/**", "node_modules/**", "next-env.d.ts"]),
+  globalIgnores([
+    "**/.next/**",
+    "**/node_modules/**",
+    "CAUCE-COPIA-ANIDADA-REVISION/**",
+    "CAUCE-BACKUP-ANTES-INTEGRACION/**",
+    "backups/**",
+    "next-env.d.ts",
+  ]),
 ]);

@@ -2,6 +2,28 @@ import type { NextConfig } from "next";
 
 const isProd = process.env.NODE_ENV === "production";
 
+const supabaseOrigin = (() => {
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!raw) return "";
+
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    throw new Error("NEXT_PUBLIC_SUPABASE_URL must be a valid URL.");
+  }
+
+  const localHttp =
+    parsed.protocol === "http:" &&
+    ["localhost", "127.0.0.1"].includes(parsed.hostname);
+
+  if (parsed.protocol !== "https:" && !( !isProd && localHttp)) {
+    throw new Error("Supabase URL must use HTTPS, except localhost in development.");
+  }
+
+  return parsed.origin;
+})();
+
 /**
  * Content-Security-Policy.
  * - Sin 'unsafe-eval' en producción (solo en desarrollo, lo exige el refresco de React).
@@ -15,7 +37,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self'${isProd ? "" : " ws: wss:"}`,
+  `connect-src 'self'${supabaseOrigin ? ` ${supabaseOrigin}` : ""}${isProd ? "" : " ws: wss:"}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

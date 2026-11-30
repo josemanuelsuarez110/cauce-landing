@@ -8,3 +8,12 @@ out
 next-env.d.ts
 .DS_Store
 npm-debug.log*
+
+# CAUCE local backups and working artifacts
+/CAUCE-BACKUP-ANTES-INTEGRACION/
+/CAUCE-COPIA-ANIDADA-REVISION/
+/backups/
+*.bak
+*.bak-*
+/cauce-fase2.log
+/cauce_accounting_entries_migrations.zip
