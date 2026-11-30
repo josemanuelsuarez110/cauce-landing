@@ -104,6 +104,89 @@ export async function updateBusinessEntityTaxIdAction(formData: FormData) {
   redirect("/dashboard?status=tax-id-saved");
 }
 
+
+export async function updateBusinessEntityProfileAction(formData: FormData) {
+  const workspaceId = String(formData.get("workspace_id") ?? "");
+  const entityId = String(formData.get("business_entity_id") ?? "");
+  const legalName = sanitizeText(String(formData.get("legal_name") ?? ""));
+  const commercialName = sanitizeText(String(formData.get("commercial_name") ?? ""));
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const phone = String(formData.get("phone") ?? "").trim();
+  const address1 = sanitizeText(String(formData.get("address_line_1") ?? ""));
+  const address2 = sanitizeText(String(formData.get("address_line_2") ?? ""));
+  const city = sanitizeText(String(formData.get("city") ?? ""));
+  const province = sanitizeText(String(formData.get("province") ?? ""));
+  const postalCode = sanitizeText(String(formData.get("postal_code") ?? ""));
+
+  if (
+    !UUID_PATTERN.test(workspaceId) || !UUID_PATTERN.test(entityId) ||
+    legalName.length < 2 || legalName.length > 180 ||
+    commercialName.length > 180 ||
+    (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) ||
+    phone.length > 32 || address1.length > 180 || address2.length > 180 ||
+    city.length > 100 || province.length > 100 || postalCode.length > 20
+  ) redirect("/dashboard?error=entity-profile");
+
+  const supabase = await createClient();
+  const { data: authData, error: authError } = await supabase.auth.getUser();
+  if (authError || !authData.user) redirect("/login");
+
+  const { data: membership, error: membershipError } = await supabase
+    .from("workspace_members")
+    .select("role")
+    .eq("workspace_id", workspaceId)
+    .eq("user_id", authData.user.id)
+    .eq("status", "active")
+    .maybeSingle();
+
+  if (membershipError || !membership || !["owner", "admin"].includes(membership.role)) {
+    redirect("/dashboard?error=entity-profile");
+  }
+
+  const { data: entity, error: entityError } = await supabase
+    .from("business_entities")
+    .select("id")
+    .eq("id", entityId)
+    .eq("workspace_id", workspaceId)
+    .maybeSingle();
+
+  if (entityError || !entity) redirect("/dashboard?error=entity-profile");
+
+  const { data: updatedEntity, error: entityUpdateError } = await supabase
+    .from("business_entities")
+    .update({
+      legal_name: legalName,
+      commercial_name: commercialName || null,
+    })
+    .eq("id", entityId)
+    .eq("workspace_id", workspaceId)
+    .select("id")
+    .maybeSingle();
+
+  if (entityUpdateError || !updatedEntity) redirect("/dashboard?error=entity-profile");
+
+  const { data: updatedDetails, error: detailsUpdateError } = await supabase
+    .from("business_entity_private_details")
+    .update({
+      email: email || null,
+      phone: phone || null,
+      address_line_1: address1 || null,
+      address_line_2: address2 || null,
+      city: city || null,
+      province: province || null,
+      postal_code: postalCode || null,
+    })
+    .eq("business_entity_id", entityId)
+    .eq("workspace_id", workspaceId)
+    .select("business_entity_id")
+    .maybeSingle();
+
+  if (detailsUpdateError || !updatedDetails) redirect("/dashboard?error=entity-profile");
+
+  revalidatePath("/dashboard");
+  redirect("/dashboard?status=entity-profile-saved");
+}
+
 const ACCOUNT_TYPES = ["asset", "liability", "equity", "income", "expense"] as const;
 const ACCOUNT_BALANCES = ["debit", "credit"] as const;
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { createWorkspaceAction, createBusinessEntityAction, updateBusinessEntityTaxIdAction } from "./actions";
+import { createWorkspaceAction, createBusinessEntityAction, updateBusinessEntityTaxIdAction, updateBusinessEntityProfileAction } from "./actions";
 import { signOutAction } from "@/app/auth/actions";
 import ChartOfAccounts from "./chart-of-accounts";
 import AccountingPeriods from "./accounting-periods";
@@ -70,7 +70,7 @@ export default async function DashboardPage({ searchParams }: Props) {
   const { data: entityTaxDetails, error: entityTaxDetailsError } = manageableIds.length
     ? await supabase
         .from("business_entity_private_details")
-        .select("business_entity_id, tax_id_type, tax_id")
+        .select("business_entity_id, tax_id_type, tax_id, email, phone, address_line_1, address_line_2, city, province, postal_code")
         .in("workspace_id", manageableIds)
     : { data: [], error: null };
 
@@ -192,6 +192,16 @@ export default async function DashboardPage({ searchParams }: Props) {
         </p>
       ) : null}
 
+      {params.error === "entity-profile" && (
+        <p role="alert" className="mt-6 rounded-lg border border-red-300 p-3 text-sm text-red-700">
+          No se pudieron guardar los datos de la entidad. Comprueba los campos y tus permisos.
+        </p>
+      )}
+      {params.status === "entity-profile-saved" && (
+        <p role="status" className="mt-6 rounded-lg border border-green-300 p-3 text-sm text-green-800">
+          Datos de la entidad actualizados correctamente.
+        </p>
+      )}
       {params.status === "workspace-created" && (
         <p role="status" className="mt-6 rounded-lg border border-green-300 p-3 text-sm">
           Espacio de trabajo creado.
@@ -369,6 +379,64 @@ export default async function DashboardPage({ searchParams }: Props) {
                           Identificación fiscal registrada
                         </p>
                       )
+                    )}
+
+                    {manageableWorkspaceIds.has(workspace.id) && (
+                      <details className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
+                        <summary className="cursor-pointer font-semibold text-slate-800">
+                          Datos de la entidad · Ver y modificar
+                        </summary>
+                        {entityTaxDetailsError ? (
+                          <p className="mt-3 text-sm text-red-700">No fue posible cargar los datos privados de esta entidad.</p>
+                        ) : (() => {
+                          const details = (entityTaxDetails ?? []).find((item) => item.business_entity_id === entity.id);
+                          return (
+                            <form action={updateBusinessEntityProfileAction} className="mt-4 grid gap-4 sm:grid-cols-2">
+                              <input type="hidden" name="workspace_id" value={workspace.id} />
+                              <input type="hidden" name="business_entity_id" value={entity.id} />
+                              <div>
+                                <label htmlFor={`legal-name-${entity.id}`} className="mb-1 block text-sm font-medium">Nombre legal</label>
+                                <input id={`legal-name-${entity.id}`} name="legal_name" required minLength={2} maxLength={180} defaultValue={entity.legal_name} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2" />
+                              </div>
+                              <div>
+                                <label htmlFor={`commercial-name-${entity.id}`} className="mb-1 block text-sm font-medium">Nombre comercial</label>
+                                <input id={`commercial-name-${entity.id}`} name="commercial_name" maxLength={180} defaultValue={entity.commercial_name ?? ""} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2" />
+                              </div>
+                              <div>
+                                <label htmlFor={`entity-email-${entity.id}`} className="mb-1 block text-sm font-medium">Correo electrónico</label>
+                                <input id={`entity-email-${entity.id}`} name="email" type="email" maxLength={254} defaultValue={details?.email ?? ""} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2" />
+                              </div>
+                              <div>
+                                <label htmlFor={`entity-phone-${entity.id}`} className="mb-1 block text-sm font-medium">Teléfono</label>
+                                <input id={`entity-phone-${entity.id}`} name="phone" type="tel" maxLength={32} defaultValue={details?.phone ?? ""} placeholder="+1 809 000 0000" className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2" />
+                              </div>
+                              <div className="sm:col-span-2">
+                                <label htmlFor={`address1-${entity.id}`} className="mb-1 block text-sm font-medium">Dirección</label>
+                                <input id={`address1-${entity.id}`} name="address_line_1" maxLength={180} defaultValue={details?.address_line_1 ?? ""} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2" />
+                              </div>
+                              <div className="sm:col-span-2">
+                                <label htmlFor={`address2-${entity.id}`} className="mb-1 block text-sm font-medium">Dirección complementaria</label>
+                                <input id={`address2-${entity.id}`} name="address_line_2" maxLength={180} defaultValue={details?.address_line_2 ?? ""} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2" />
+                              </div>
+                              <div>
+                                <label htmlFor={`city-${entity.id}`} className="mb-1 block text-sm font-medium">Municipio / ciudad</label>
+                                <input id={`city-${entity.id}`} name="city" maxLength={100} defaultValue={details?.city ?? ""} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2" />
+                              </div>
+                              <div>
+                                <label htmlFor={`province-${entity.id}`} className="mb-1 block text-sm font-medium">Provincia / estado</label>
+                                <input id={`province-${entity.id}`} name="province" maxLength={100} defaultValue={details?.province ?? ""} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2" />
+                              </div>
+                              <div>
+                                <label htmlFor={`postal-${entity.id}`} className="mb-1 block text-sm font-medium">Código postal</label>
+                                <input id={`postal-${entity.id}`} name="postal_code" maxLength={20} defaultValue={details?.postal_code ?? ""} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2" />
+                              </div>
+                              <div className="sm:col-span-2">
+                                <button type="submit" className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white">Guardar datos de la entidad</button>
+                              </div>
+                            </form>
+                          );
+                        })()}
+                      </details>
                     )}
 
                     <nav aria-label={`Módulos de ${entity.legal_name}`} className="cauce-module-nav mt-5 flex flex-wrap gap-2 border-b border-slate-200 pb-5">
