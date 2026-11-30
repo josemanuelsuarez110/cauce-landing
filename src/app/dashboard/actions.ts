@@ -38,15 +38,21 @@ export async function createBusinessEntityAction(formData: FormData) {
   const legalForm = sanitizeText(String(formData.get("legal_form") ?? ""));
   const countryCode = String(formData.get("country_code") ?? "").trim().toUpperCase();
   const currency = String(formData.get("functional_currency_code") ?? "").trim().toUpperCase();
+  const taxId = String(formData.get("tax_id") ?? "");
 
-  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const taxIdType = countryCode === "DO"
+    ? (entityType === "individual" ? "cedula" : "rnc")
+    : "foreign_id";
+  const validTaxId = countryCode === "DO"
+    ? (taxIdType === "rnc" ? /^\d{9}$/.test(taxId) : /^\d{11}$/.test(taxId))
+    : /^[A-Za-z0-9]{3,32}$/.test(taxId);
 
-  if (!uuidPattern.test(workspaceId) ||
-      legalName.length < 2 || legalName.length > 180 ||
+  if (!uuid.test(workspaceId) || legalName.length < 2 || legalName.length > 180 ||
       commercialName.length > 180 || legalForm.length > 80 ||
       !(ENTITY_TYPES as readonly string[]).includes(entityType) ||
-      !/^[A-Z]{2}$/.test(countryCode) ||
-      !["DOP", "USD"].includes(currency)) {
+      !/^[A-Z]{2}$/.test(countryCode) || !["DOP", "USD"].includes(currency) ||
+      !validTaxId) {
     redirect("/dashboard?error=entity-validation");
   }
 
@@ -54,21 +60,48 @@ export async function createBusinessEntityAction(formData: FormData) {
   const { data: userData, error: userError } = await supabase.auth.getUser();
   if (userError || !userData.user) redirect("/login");
 
-  // La autorización del workspace se aplica mediante RLS.
-  const { error } = await supabase.from("business_entities").insert({
-    workspace_id: workspaceId,
-    legal_name: legalName,
-    commercial_name: commercialName || null,
-    entity_type: entityType,
-    legal_form: legalForm || null,
-    country_code: countryCode,
-    functional_currency_code: currency,
-    status: "active",
+  const { error } = await supabase.rpc("create_business_entity_with_tax_id", {
+    p_workspace_id: workspaceId,
+    p_legal_name: legalName,
+    p_commercial_name: commercialName || null,
+    p_entity_type: entityType,
+    p_legal_form: legalForm || null,
+    p_country_code: countryCode,
+    p_functional_currency_code: currency,
+    p_tax_id_type: taxIdType,
+    p_tax_id: taxId,
   });
 
   if (error) redirect("/dashboard?error=entity");
   revalidatePath("/dashboard");
   redirect("/dashboard?status=entity-created");
+}
+
+export async function updateBusinessEntityTaxIdAction(formData: FormData) {
+  const workspaceId = String(formData.get("workspace_id") ?? "");
+  const entityId = String(formData.get("business_entity_id") ?? "");
+  const taxId = String(formData.get("tax_id") ?? "");
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  if (!uuid.test(workspaceId) || !uuid.test(entityId) ||
+      !/^[A-Za-z0-9]{3,32}$/.test(taxId)) {
+    redirect("/dashboard?error=tax-id-validation");
+  }
+
+  const supabase = await createClient();
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError || !userData.user) redirect("/login");
+
+  const { error } = await supabase.rpc("update_business_entity_tax_id", {
+    p_workspace_id: workspaceId,
+    p_business_entity_id: entityId,
+    p_tax_id: taxId,
+  });
+
+  if (error) redirect("/dashboard?error=tax-id");
+
+  revalidatePath("/dashboard");
+  redirect("/dashboard?status=tax-id-saved");
 }
 
 const ACCOUNT_TYPES = ["asset", "liability", "equity", "income", "expense"] as const;

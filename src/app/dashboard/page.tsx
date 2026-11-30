@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { createWorkspaceAction, createBusinessEntityAction } from "./actions";
+import { createWorkspaceAction, createBusinessEntityAction, updateBusinessEntityTaxIdAction } from "./actions";
 import { signOutAction } from "@/app/auth/actions";
 import ChartOfAccounts from "./chart-of-accounts";
 import AccountingPeriods from "./accounting-periods";
@@ -64,6 +64,14 @@ export default async function DashboardPage({ searchParams }: Props) {
         .select("id, workspace_id, legal_name, commercial_name, entity_type, country_code, functional_currency_code, status")
         .in("workspace_id", workspaceIds)
         .order("legal_name", { ascending: true })
+    : { data: [], error: null };
+
+  const manageableIds = Array.from(manageableWorkspaceIds);
+  const { data: entityTaxDetails, error: entityTaxDetailsError } = manageableIds.length
+    ? await supabase
+        .from("business_entity_private_details")
+        .select("business_entity_id, tax_id_type, tax_id")
+        .in("workspace_id", manageableIds)
     : { data: [], error: null };
 
   const { data: accountingPeriods, error: periodsError } = workspaceIds.length
@@ -317,6 +325,52 @@ export default async function DashboardPage({ searchParams }: Props) {
                     </p>
                     <p className="text-xs text-gray-500">{entity.status}</p>
 
+                    {manageableWorkspaceIds.has(workspace.id) && (
+                      entityTaxDetailsError ? (
+                        <p className="mt-3 text-sm text-red-700">
+                          No fue posible comprobar la identificación fiscal privada.
+                        </p>
+                      ) : !(entityTaxDetails ?? []).some(
+                        (detail) => detail.business_entity_id === entity.id && Boolean(detail.tax_id)
+                      ) ? (
+                        <form action={updateBusinessEntityTaxIdAction}
+                          className="mt-4 grid gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4">
+                          <input type="hidden" name="workspace_id" value={workspace.id} />
+                          <input type="hidden" name="business_entity_id" value={entity.id} />
+                          <p className="text-sm font-semibold text-amber-900">
+                            Identificación fiscal pendiente
+                          </p>
+                          <label htmlFor={`tax-id-existing-${entity.id}`} className="text-sm font-medium">
+                            RNC / Cédula / Identificador fiscal
+                          </label>
+                          <input id={`tax-id-existing-${entity.id}`} name="tax_id"
+                            type="text" required minLength={3} maxLength={32}
+                            pattern="[A-Za-z0-9]{3,32}"
+                            title="Escribe únicamente letras y números, sin guiones, espacios ni puntos."
+                            autoComplete="off"
+                            placeholder={entity.country_code === "DO"
+                              ? "RNC de 9 o cédula de 11 dígitos, sin guiones ni espacios"
+                              : "Identificador fiscal"}
+                            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-3" />
+                          <p className="text-xs text-amber-900">
+                            {entity.country_code === "DO"
+                              ? entity.entity_type === "individual"
+                                ? "Persona física: cédula de 11 dígitos consecutivos, sin guiones ni espacios."
+                                : "Persona jurídica: RNC de 9 dígitos consecutivos, sin guiones ni espacios."
+                              : "Introduce el identificador fiscal usando solo letras y números, sin guiones ni espacios."}
+                          </p>
+                          <button type="submit"
+                            className="w-fit rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white">
+                            Guardar identificación fiscal
+                          </button>
+                        </form>
+                      ) : (
+                        <p className="mt-3 text-xs font-medium text-emerald-700">
+                          Identificación fiscal registrada
+                        </p>
+                      )
+                    )}
+
                     <nav aria-label={`Módulos de ${entity.legal_name}`} className="cauce-module-nav mt-5 flex flex-wrap gap-2 border-b border-slate-200 pb-5">
                       <a href={`#periodos-${entity.id}`}>Períodos</a>
                       <a href={`#diarios-${entity.id}`}>Diarios</a>
@@ -439,6 +493,29 @@ export default async function DashboardPage({ searchParams }: Props) {
               </label>
               <input id={`legal-${workspace.id}`} name="legal_name" required minLength={2}
                 maxLength={180} className="w-full rounded-lg border border-gray-300 px-3 py-3" />
+            </div>
+
+            <div>
+              <label htmlFor={`tax-id-${workspace.id}`} className="mb-2 block text-sm font-medium">
+                Identificación fiscal · Obligatoria · Sin guiones, espacios ni puntos
+              </label>
+              <input
+                id={`tax-id-${workspace.id}`}
+                name="tax_id"
+                type="text"
+                required
+                minLength={3}
+                maxLength={32}
+                pattern="[A-Za-z0-9]{3,32}"
+                title="Escribe únicamente letras y números, sin guiones, espacios ni puntos."
+                inputMode="text"
+                autoComplete="off"
+                placeholder="Introduce el identificador fiscal"
+                className="w-full rounded-lg border border-gray-300 px-3 py-3"
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                En República Dominicana: RNC de 9 dígitos para personas jurídicas o cédula de 11 para personas físicas. Escríbelos consecutivamente, sin guiones, espacios ni puntos. Otros países admiten su identificador fiscal.
+              </p>
             </div>
 
             <div>
