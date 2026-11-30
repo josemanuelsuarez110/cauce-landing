@@ -117,6 +117,34 @@ export function Security() {
           </div>
         </div>
 
+        <aside
+          aria-labelledby="estado-seguridad-titulo"
+          className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:p-6"
+        >
+          <h3
+            id="estado-seguridad-titulo"
+            className="text-lg font-semibold text-amber-950"
+          >
+            Certificaciones y cifrado: estado no verificado
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-amber-950">
+            Para evitar confusiones, esta demostración no afirma contar con las
+            siguientes certificaciones o controles:
+          </p>
+          <ul className="mt-4 space-y-2 text-sm leading-relaxed text-amber-950">
+            <li><strong>PCI-DSS:</strong> certificación no confirmada.</li>
+            <li><strong>ISO 27001:</strong> certificación no confirmada.</li>
+            <li>
+              <strong>Cifrado AES-256:</strong> implementación no verificada;
+              no se anuncia como característica disponible.
+            </li>
+          </ul>
+          <p className="mt-4 text-sm leading-relaxed text-amber-950">
+            No interpretes estos nombres como certificados ni garantías de
+            seguridad.
+          </p>
+        </aside>
+
         <p className="mt-8 rounded-r-xl border-l-4 border-emerald-600 bg-white px-5 py-4 text-sm leading-relaxed text-[#52657C]">
           CAUCE no presenta certificaciones, auditorías ni mecanismos de
           seguridad como acreditados o implementados sin evidencia verificable.
