@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Landing Fintech (Security by Design)",
   "scripts": {
-    "test": "npm run lint && npm run typecheck",
+    "test": "node --test src/lib/*.test.mjs && npm run lint && npm run typecheck",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -12,6 +12,8 @@
     "audit:deps": "npm audit --omit=dev"
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.2",
     "lucide-react": "^1.79.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
@@ -26,6 +28,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
     "postcss": "^8.5.33",
+    "supabase": "^3.4.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3"
   },

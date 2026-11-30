@@ -1,0 +1,446 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { createWorkspaceAction, createBusinessEntityAction } from "./actions";
+import { signOutAction } from "@/app/auth/actions";
+import ChartOfAccounts from "./chart-of-accounts";
+import AccountingPeriods from "./accounting-periods";
+import AccountingJournals from "./accounting-journals";
+import AccountingEntries from "./accounting-entries";
+import AccountingTrialBalance from "./accounting-trial-balance";
+import AccountingGeneralLedger from "./accounting-general-ledger";
+import AccountingFinancialStatements from "./accounting-financial-statements";
+import Treasury from "./treasury";
+
+type Props = {
+  searchParams: Promise<{ error?: string; status?: string }>;
+};
+
+const ENTITY_LABELS: Record<string, string> = {
+  individual: "Persona física",
+  legal_entity: "Sociedad / persona jurídica",
+  nonprofit: "Entidad sin fines de lucro",
+  public_entity: "Entidad pública",
+  other: "Otra entidad",
+};
+
+export default async function DashboardPage({ searchParams }: Props) {
+  const params = await searchParams;
+  const supabase = await createClient();
+  const { data: claimsData } = await supabase.auth.getClaims();
+  if (!claimsData?.claims?.sub) redirect("/login");
+
+  const { data: workspaces, error: workspacesError } = await supabase
+    .from("workspaces")
+    .select("id, name, workspace_type, status")
+    .order("created_at", { ascending: true });
+
+  const workspaceIds = workspacesError ? [] : (workspaces ?? []).map((workspace) => workspace.id);
+
+  const { data: memberships, error: membershipsError } = workspaceIds.length
+    ? await supabase
+        .from("workspace_members")
+        .select("workspace_id, role")
+        .eq("user_id", String(claimsData.claims.sub))
+        .eq("status", "active")
+        .in("workspace_id", workspaceIds)
+    : { data: [], error: null };
+
+  const manageableWorkspaceIds = new Set(
+    (memberships ?? [])
+      .filter((membership) => ["owner", "admin"].includes(membership.role))
+      .map((membership) => membership.workspace_id)
+  );
+
+  const editableEntryWorkspaceIds = new Set(
+    (memberships ?? [])
+      .filter((membership) => ["owner", "admin", "member"].includes(membership.role))
+      .map((membership) => membership.workspace_id)
+  );
+
+  const { data: entities, error: entitiesError } = workspaceIds.length
+    ? await supabase
+        .from("business_entities")
+        .select("id, workspace_id, legal_name, commercial_name, entity_type, country_code, functional_currency_code, status")
+        .in("workspace_id", workspaceIds)
+        .order("legal_name", { ascending: true })
+    : { data: [], error: null };
+
+  const { data: accountingPeriods, error: periodsError } = workspaceIds.length
+    ? await supabase
+        .from("accounting_periods")
+        .select("id, workspace_id, business_entity_id, period_code, period_name, start_date, end_date, status")
+        .in("workspace_id", workspaceIds)
+        .order("start_date", { ascending: false })
+    : { data: [], error: null };
+
+  const { data: accountingJournals, error: journalsError } = workspaceIds.length
+    ? await supabase
+        .from("accounting_journals")
+        .select("id, workspace_id, business_entity_id, journal_code, journal_name, journal_type, description, is_active")
+        .in("workspace_id", workspaceIds)
+        .order("journal_code")
+    : { data: [], error: null };
+
+  return (
+    <main className="mx-auto min-h-screen max-w-5xl px-6 py-12">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-6">
+        <div>
+          <Link href="/" className="text-sm text-blue-600 hover:underline">CAUCE</Link>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Panel de trabajo</h1>
+        </div>
+        <form action={signOutAction}>
+          <button type="submit" className="rounded-lg border border-gray-300 px-4 py-2 text-sm">
+            Cerrar sesión
+          </button>
+        </form>
+      </header>
+
+      {params.error === "signout" ? (
+        <p role="alert" className="mt-6 rounded-lg border border-red-300 p-3 text-sm text-red-700">
+          No se pudo cerrar la sesión. Sigues en tu espacio de trabajo; inténtalo nuevamente.
+        </p>
+      ) : params.error ? (
+        <p role="alert" className="mt-6 rounded-lg border border-red-300 p-3 text-sm text-red-700">
+          {{
+            "entry-validation": "Revisa los datos del asiento: fecha, período, diario o concepto no válidos.",
+            "entry": "No se pudo guardar el asiento. Comprueba que siga en borrador y que el período y diario estén disponibles.",
+            "entry-line-validation": "Revisa la línea: cuenta, descripción o importes no válidos. Debe existir un único importe positivo.",
+            "entry-line": "No se pudo guardar o eliminar la línea. Verifica que el asiento siga en borrador y el período esté abierto.",
+            "entry-line-conflict": "Otra operación agregó una línea al mismo tiempo. Vuelve a intentarlo.",
+            "account-state-validation": "Los datos para cambiar el estado de la cuenta no son válidos.",
+            "account-state-permission": "Solo propietarios y administradores pueden cambiar el estado de las cuentas.",
+            "account-state-conflict": "La cuenta cambió durante la operación. Actualiza el panel e inténtalo nuevamente.",
+            "account-hierarchy": "No se puede cambiar el estado: revisa las cuentas superiores o subordinadas activas.",
+            "account-posted": "No se puede modificar el código o nombre: esta cuenta tiene asientos contabilizados.",
+            "account-state": "No se pudo actualizar la cuenta. Comprueba los permisos y vuelve a intentarlo.",
+            "journal-validation": "Revisa el código, nombre y tipo del diario. El código debe ser único dentro de la entidad.",
+            "journal-permission": "Solo propietarios y administradores pueden administrar los diarios contables.",
+            "journal-conflict": "El diario cambió durante la operación. Actualiza el panel e inténtalo nuevamente.",
+            "journal-posted": "No se puede modificar el código, nombre o tipo: este diario tiene asientos contabilizados.",
+            "journal": "No se pudo completar la operación del diario. Comprueba los permisos y vuelve a intentarlo."
+          }[params.error] ?? (
+            params.error.endsWith("validation")
+              ? "Revisa los campos: hay datos vacíos, demasiado largos o no válidos."
+              : "No se pudo completar la operación. Comprueba los datos y los permisos."
+          )}
+        </p>
+      ) : null}
+
+      {params.status === "workspace-created" && (
+        <p role="status" className="mt-6 rounded-lg border border-green-300 p-3 text-sm">
+          Espacio de trabajo creado.
+        </p>
+      )}
+      {params.status === "entity-created" && (
+        <p role="status" className="mt-6 rounded-lg border border-green-300 p-3 text-sm">
+          Entidad creada correctamente.
+        </p>
+      )}
+      {params.status === "account-updated" && (
+        <p role="status" className="mt-6 rounded-lg border border-green-300 p-3 text-sm">
+          Datos de la cuenta contable actualizados correctamente.
+        </p>
+      )}
+      {params.status === "account-created" && (
+        <p role="status" className="mt-6 rounded-lg border border-green-300 p-3 text-sm">
+          Cuenta contable creada correctamente.
+        </p>
+      )}
+      {["journal-created", "journal-updated", "journal-activated", "journal-deactivated", "journal-state-unchanged"].includes(params.status ?? "") && (
+        <p role="status" className="mt-6 rounded-lg border border-green-300 p-3 text-sm">
+          {params.status === "journal-created"
+            ? "Diario contable creado correctamente."
+            : params.status === "journal-updated"
+              ? "Diario contable actualizado correctamente."
+              : params.status === "journal-activated"
+                ? "Diario contable activado correctamente."
+                : params.status === "journal-deactivated"
+                  ? "Diario contable desactivado correctamente."
+                  : "El diario ya tenía ese estado."}
+        </p>
+      )}
+      {["account-activated", "account-deactivated", "account-state-unchanged"].includes(params.status ?? "") && (
+        <p role="status" className="mt-6 rounded-lg border border-green-300 p-3 text-sm">
+          {params.status === "account-activated"
+            ? "Cuenta contable activada correctamente."
+            : params.status === "account-deactivated"
+              ? "Cuenta contable desactivada correctamente."
+              : "La cuenta ya tenía ese estado."}
+        </p>
+      )}
+      {params.status === "period-created" && (
+        <p role="status" className="mt-6 rounded-lg border border-green-300 p-3 text-sm">
+          Período contable creado correctamente.
+        </p>
+      )}
+      {params.status === "period-closed" && (
+        <p role="status" className="mt-6 rounded-lg border border-green-300 p-3 text-sm">
+          Período contable cerrado correctamente.
+        </p>
+      )}
+      {params.status === "period-locked" && (
+        <p role="status" className="mt-6 rounded-lg border border-green-300 p-3 text-sm">
+          Período contable bloqueado correctamente.
+        </p>
+      )}
+      {params.status === "entry-created" && (
+        <p role="status" className="mt-6 rounded-lg border border-green-300 p-3 text-sm">
+          Asiento creado como borrador.
+        </p>
+      )}
+      {params.status === "entry-updated" && (
+        <p role="status" className="mt-6 rounded-lg border border-green-300 p-3 text-sm">
+          Cabecera del asiento actualizada.
+        </p>
+      )}
+      {params.status === "entry-line-created" && (
+        <p role="status" className="mt-6 rounded-lg border border-green-300 p-3 text-sm">
+          Línea contable agregada.
+        </p>
+      )}
+      {params.status === "entry-line-updated" && (
+        <p role="status" className="mt-6 rounded-lg border border-green-300 p-3 text-sm">
+          Línea contable actualizada.
+        </p>
+      )}
+      {params.status === "entry-line-deleted" && (
+        <p role="status" className="mt-6 rounded-lg border border-green-300 p-3 text-sm">
+          Línea contable eliminada.
+        </p>
+      )}
+
+      <section className="mt-10">
+        <h2 className="text-xl font-semibold">Tus espacios de trabajo</h2>
+        {workspacesError ? (
+          <p className="mt-4 text-sm text-red-700">No fue posible cargar los espacios de trabajo.</p>
+        ) : workspaces?.length ? (
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {workspaces.map((workspace) => (
+              <li key={workspace.id} className="rounded-xl border border-gray-200 p-5">
+                <h3 className="font-semibold">{workspace.name}</h3>
+                <p className="mt-1 text-sm text-gray-500">
+                  {workspace.workspace_type} · {workspace.status}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm text-gray-600">
+            Todavía no tienes espacios de trabajo. Crea uno para comenzar.
+          </p>
+        )}
+      </section>
+
+      {!workspacesError ? workspaces?.map((workspace) => (
+        <section key={workspace.id} className="mt-10 rounded-xl border border-gray-200 p-6">
+          <h2 className="text-xl font-semibold">Entidades · {workspace.name}</h2>
+
+          {entitiesError ? (
+            <p className="mt-3 text-sm text-red-700">No fue posible cargar las entidades.</p>
+          ) : (
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {(entities ?? [])
+                .filter((entity) => entity.workspace_id === workspace.id)
+                .map((entity) => (
+                  <li key={entity.id} className="rounded-lg border border-gray-200 p-4">
+                    <h3 className="font-semibold">{entity.legal_name}</h3>
+                    {entity.commercial_name && (
+                      <p className="text-sm text-gray-600">{entity.commercial_name}</p>
+                    )}
+                    <p className="mt-1 text-sm text-gray-500">
+                      {ENTITY_LABELS[entity.entity_type] ?? entity.entity_type}
+                      {" · "}{entity.country_code}{" · "}{entity.functional_currency_code}
+                    </p>
+                    <p className="text-xs text-gray-500">{entity.status}</p>
+                   <AccountingPeriods
+                     workspaceId={workspace.id}
+                     entityId={entity.id}
+                     periods={(accountingPeriods ?? [])
+                       .filter((period) =>
+                         period.workspace_id === workspace.id &&
+                         period.business_entity_id === entity.id
+                       )
+                       .map((period) => ({
+                         id: period.id,
+                         period_code: period.period_code,
+                         period_name: period.period_name,
+                         start_date: period.start_date,
+                         end_date: period.end_date,
+                         status: period.status as "open" | "closed" | "locked",
+                       }))}
+                     canManage={manageableWorkspaceIds.has(workspace.id) && !membershipsError}
+                     loadError={Boolean(periodsError)}
+                   />
+                   <AccountingJournals
+                     workspaceId={workspace.id}
+                     entityId={entity.id}
+                     journals={(accountingJournals ?? [])
+                       .filter((journal) =>
+                         journal.workspace_id === workspace.id &&
+                         journal.business_entity_id === entity.id
+                       )
+                       .map((journal) => ({
+                         id: journal.id,
+                         journal_code: journal.journal_code,
+                         journal_name: journal.journal_name,
+                         journal_type: journal.journal_type,
+                         description: journal.description,
+                         is_active: journal.is_active,
+                       }))}
+                     canManage={manageableWorkspaceIds.has(workspace.id) && !membershipsError}
+                     loadError={Boolean(journalsError)}
+                   />
+                   <ChartOfAccounts
+                     workspaceId={workspace.id}
+                     entityId={entity.id}
+                     canCreate={manageableWorkspaceIds.has(workspace.id) && !membershipsError}
+                   />
+                   <AccountingEntries
+                     workspaceId={workspace.id}
+                     entityId={entity.id}
+                     canEdit={editableEntryWorkspaceIds.has(workspace.id) && !membershipsError}
+                   />
+                   <AccountingTrialBalance
+                     workspaceId={workspace.id}
+                     entityId={entity.id}
+                     currencyCode={entity.functional_currency_code}
+                   />
+                   <AccountingGeneralLedger
+                     workspaceId={workspace.id}
+                     entityId={entity.id}
+                     currencyCode={entity.functional_currency_code}
+                   />
+                   <AccountingFinancialStatements
+                     workspaceId={workspace.id}
+                     entityId={entity.id}
+                     currencyCode={entity.functional_currency_code}
+                   />
+
+                   <Treasury
+
+                     workspaceId={workspace.id}
+
+                     entityId={entity.id}
+
+                     currencyCode={entity.functional_currency_code}
+
+                     canManage={manageableWorkspaceIds.has(workspace.id) && !membershipsError}
+
+                     canOperate={editableEntryWorkspaceIds.has(workspace.id) && !membershipsError}
+
+                   />
+                  </li>
+                ))}
+            </ul>
+          )}
+
+          {membershipsError ? (
+            <p className="mt-4 text-sm text-red-700">
+              No se pudieron verificar los permisos del espacio de trabajo. Algunas funciones de consulta o edición están deshabilitadas.
+            </p>
+          ) : manageableWorkspaceIds.has(workspace.id) ? (
+          <form action={createBusinessEntityAction} className="mt-6 grid gap-4 sm:grid-cols-2">
+            <input type="hidden" name="workspace_id" value={workspace.id} />
+
+            <div>
+              <label htmlFor={`legal-${workspace.id}`} className="mb-2 block text-sm font-medium">
+                Razón social / nombre legal
+              </label>
+              <input id={`legal-${workspace.id}`} name="legal_name" required minLength={2}
+                maxLength={180} className="w-full rounded-lg border border-gray-300 px-3 py-3" />
+            </div>
+
+            <div>
+              <label htmlFor={`commercial-${workspace.id}`} className="mb-2 block text-sm font-medium">
+                Nombre comercial (opcional)
+              </label>
+              <input id={`commercial-${workspace.id}`} name="commercial_name" maxLength={180}
+                className="w-full rounded-lg border border-gray-300 px-3 py-3" />
+            </div>
+
+            <div>
+              <label htmlFor={`type-${workspace.id}`} className="mb-2 block text-sm font-medium">
+                Tipo de entidad
+              </label>
+              <select id={`type-${workspace.id}`} name="entity_type" required
+                className="w-full rounded-lg border border-gray-300 px-3 py-3">
+                <option value="legal_entity">Sociedad / persona jurídica</option>
+                <option value="individual">Persona física</option>
+                <option value="nonprofit">Entidad sin fines de lucro</option>
+                <option value="public_entity">Entidad pública</option>
+                <option value="other">Otra entidad</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor={`legal-form-${workspace.id}`} className="mb-2 block text-sm font-medium">
+                Forma legal (opcional)
+              </label>
+              <input id={`legal-form-${workspace.id}`} name="legal_form" maxLength={80}
+                placeholder="SRL, SAS, EIRL..."
+                className="w-full rounded-lg border border-gray-300 px-3 py-3" />
+            </div>
+
+            <div>
+              <label htmlFor={`country-${workspace.id}`} className="mb-2 block text-sm font-medium">
+                País (código ISO)
+              </label>
+              <input id={`country-${workspace.id}`} name="country_code" required minLength={2}
+                maxLength={2} defaultValue="DO" pattern="[A-Za-z]{2}"
+                className="w-full rounded-lg border border-gray-300 px-3 py-3" />
+            </div>
+
+            <div>
+              <label htmlFor={`currency-${workspace.id}`} className="mb-2 block text-sm font-medium">
+                Moneda funcional
+              </label>
+              <select id={`currency-${workspace.id}`} name="functional_currency_code" required
+                className="w-full rounded-lg border border-gray-300 px-3 py-3">
+                <option value="DOP">DOP · Peso dominicano</option>
+                <option value="USD">USD · Dólar estadounidense</option>
+              </select>
+            </div>
+
+            <div className="sm:col-span-2">
+              <button type="submit" className="rounded-lg bg-black px-5 py-3 font-medium text-white">
+                Crear entidad
+              </button>
+            </div>
+          </form>
+          ) : (
+            <p className="mt-4 text-sm text-gray-600">
+              Tu rol en este espacio no permite crear entidades. Contacta con un propietario o administrador.
+            </p>
+          )}
+        </section>
+      )) : null}
+
+      <section className="mt-12 max-w-xl rounded-xl border border-gray-200 p-6">
+        <h2 className="text-xl font-semibold">Crear espacio de trabajo</h2>
+        <p className="mt-2 text-sm text-gray-600">
+          Puedes crear un espacio personal, familiar o empresarial.
+        </p>
+        <form action={createWorkspaceAction} className="mt-5 space-y-4">
+          <div>
+            <label htmlFor="name" className="mb-2 block text-sm font-medium">Nombre</label>
+            <input id="name" name="name" required minLength={2} maxLength={120}
+              className="w-full rounded-lg border border-gray-300 px-3 py-3" />
+          </div>
+          <div>
+            <label htmlFor="workspace_type" className="mb-2 block text-sm font-medium">Tipo</label>
+            <select id="workspace_type" name="workspace_type" required
+              className="w-full rounded-lg border border-gray-300 px-3 py-3">
+              <option value="personal">Personal</option>
+              <option value="family">Familiar</option>
+              <option value="business">Empresarial</option>
+            </select>
+          </div>
+          <button type="submit" className="rounded-lg bg-black px-5 py-3 font-medium text-white">
+            Crear espacio
+          </button>
+        </form>
+      </section>
+    </main>
+  );
+}
