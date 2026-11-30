@@ -122,7 +122,7 @@ export async function updateBusinessEntityProfileAction(formData: FormData) {
     !UUID_PATTERN.test(workspaceId) || !UUID_PATTERN.test(entityId) ||
     legalName.length < 2 || legalName.length > 180 ||
     commercialName.length > 180 ||
-    (email && (email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))) ||
+    (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) ||
     phone.length > 32 || address1.length > 180 || address2.length > 180 ||
     city.length > 100 || province.length > 100 || postalCode.length > 20
   ) redirect("/dashboard?error=entity-profile");
