@@ -222,6 +222,14 @@ export function Calculator() {
             <p className="mt-6 border-t border-line pt-4 text-xs leading-relaxed text-slate-600">
               Simulación ilustrativa con tasa nominal anual, capitalización mensual y aportes al cierre de cada mes. El escenario B reduce la tasa en 1,8 puntos porcentuales como supuesto matemático; no modela una comisión real. No garantiza resultados futuros y el capital puede perder valor.
             </p>
+            <div className="mt-5 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm leading-relaxed text-slate-600">
+                Explora el entorno de trabajo y organiza tu información financiera.
+              </p>
+              <a href="/registro" className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#142D4E] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1d416b]">
+                Crear cuenta <span aria-hidden="true" className="ml-2">→</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>

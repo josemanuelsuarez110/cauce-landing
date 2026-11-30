@@ -16,7 +16,7 @@ export function Footer() {
               <a href="#privacidad" className="underline decoration-slate-600 underline-offset-4 transition-colors hover:text-white">Privacidad</a>
               <a href="#seguridad" className="underline decoration-slate-600 underline-offset-4 transition-colors hover:text-white">Seguridad</a>
               <a href="/login" className="underline decoration-slate-600 underline-offset-4 transition-colors hover:text-white">Iniciar sesión</a>
-              <a href="/dashboard" className="underline decoration-slate-600 underline-offset-4 transition-colors hover:text-white">Panel de trabajo</a>
+              <a href="/registro" className="underline decoration-slate-600 underline-offset-4 transition-colors hover:text-white">Crear cuenta</a>
             </nav>
           </div>
 

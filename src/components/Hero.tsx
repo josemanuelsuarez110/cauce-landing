@@ -46,22 +46,22 @@ export function Hero() {
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <a
-              href="#calculadora"
+              href="/registro"
               className="rounded-xl bg-emerald-400 px-6 py-3.5 text-center text-sm font-bold text-[#08251D] shadow-lg shadow-black/20 transition-all hover:-translate-y-0.5 hover:bg-emerald-300"
             >
-              Explorar calculadora
+              Crear mi cuenta
               <span aria-hidden="true" className="ml-2">→</span>
             </a>
             <a
-              href="#seguridad"
+              href="#calculadora"
               className="rounded-xl border border-white/20 bg-white/[0.06] px-6 py-3.5 text-center text-sm font-semibold text-white transition-colors hover:border-emerald-300/60 hover:bg-white/10"
             >
-              Conocer CAUCE
+              Explorar calculadora
             </a>
           </div>
 
           <p className="mt-5 text-sm text-slate-300">
-            ¿Ya tienes acceso?{" "}
+            ¿Ya tienes una cuenta?{" "}
             <a href="/login" className="font-semibold text-emerald-300 underline underline-offset-4 hover:text-emerald-200">
               Inicia sesión en CAUCE
             </a>

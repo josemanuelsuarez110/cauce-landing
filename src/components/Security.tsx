@@ -123,6 +123,23 @@ export function Security() {
           Cualquier servicio futuro estará sujeto a las validaciones técnicas,
           legales y regulatorias que correspondan.
         </p>
+
+        <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-[#DFE7EF] bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="font-semibold text-[#142D4E]">Explora el entorno de CAUCE</h3>
+            <p className="mt-1 text-sm leading-relaxed text-[#64748B]">
+              Crea una cuenta para acceder a la demostración o inicia sesión si ya tienes una.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <a href="/registro" className="rounded-lg bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-600">
+              Crear cuenta
+            </a>
+            <a href="/login" className="rounded-lg border border-[#DFE7EF] px-5 py-3 text-sm font-semibold text-[#142D4E] transition-colors hover:bg-slate-50">
+              Iniciar sesión
+            </a>
+          </div>
+        </div>
       </div>
     </section>
   );

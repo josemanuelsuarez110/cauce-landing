@@ -82,6 +82,8 @@ export default async function DashboardPage({ searchParams }: Props) {
         .order("journal_code")
     : { data: [], error: null };
 
+  const firstEntity = entities?.[0];
+
   return (
     <main className="cauce-dashboard mx-auto min-h-screen max-w-5xl px-6 py-12">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-6">
@@ -95,6 +97,61 @@ export default async function DashboardPage({ searchParams }: Props) {
           </button>
         </form>
       </header>
+
+      <div className="cauce-dashboard-shell">
+        <aside className="cauce-dashboard-sidebar" aria-label="Navegación del panel">
+          <Link href="/" className="cauce-sidebar-brand">
+            <span className="cauce-brand-mark">C</span>
+            <span>
+              <strong>CAUCE</strong>
+              <small>GESTIÓN FINANCIERA</small>
+            </span>
+          </Link>
+
+          <div className="cauce-sidebar-caption">GENERAL</div>
+          <nav className="cauce-sidebar-nav" aria-label="Secciones generales">
+            <a href="#espacios" className="cauce-sidebar-link">
+              <span className="cauce-sidebar-icon">⌂</span> Espacios de trabajo
+            </a>
+            <a href="#entidades" className="cauce-sidebar-link">
+              <span className="cauce-sidebar-icon">▦</span> Entidades
+            </a>
+            <a href="#crear-espacio" className="cauce-sidebar-link">
+              <span className="cauce-sidebar-icon">＋</span> Crear espacio
+            </a>
+          </nav>
+
+          {firstEntity ? (
+            <>
+              <div className="cauce-sidebar-caption">CONTABILIDAD</div>
+              <nav className="cauce-sidebar-nav" aria-label="Módulos contables">
+                <a href={`#periodos-${firstEntity.id}`} className="cauce-sidebar-link">Períodos</a>
+                <a href={`#diarios-${firstEntity.id}`} className="cauce-sidebar-link">Diarios</a>
+                <a href={`#catalogo-${firstEntity.id}`} className="cauce-sidebar-link">Catálogo de cuentas</a>
+                <a href={`#asientos-${firstEntity.id}`} className="cauce-sidebar-link">Asientos</a>
+                <a href={`#balance-${firstEntity.id}`} className="cauce-sidebar-link">Balance de comprobación</a>
+                <a href={`#mayor-${firstEntity.id}`} className="cauce-sidebar-link">Libro mayor</a>
+                <a href={`#estados-${firstEntity.id}`} className="cauce-sidebar-link">Estados financieros</a>
+                <a href={`#tesoreria-${firstEntity.id}`} className="cauce-sidebar-link">Tesorería</a>
+              </nav>
+            </>
+          ) : null}
+
+          <div className="cauce-sidebar-footer">
+            <span className="cauce-sidebar-status" />
+            Plataforma segura
+          </div>
+        </aside>
+
+        <div className="cauce-dashboard-content">
+          <div className="cauce-dashboard-page-heading">
+            <div>
+              <span className="cauce-dashboard-eyebrow">CENTRO DE CONTROL</span>
+              <h2>Tu gestión financiera</h2>
+              <p>Administra tus espacios, entidades y operaciones contables.</p>
+            </div>
+            <span className="cauce-dashboard-secure">Sesión protegida</span>
+          </div>
 
       {params.error === "signout" ? (
         <p role="alert" className="mt-6 rounded-lg border border-red-300 p-3 text-sm text-red-700">
@@ -210,7 +267,7 @@ export default async function DashboardPage({ searchParams }: Props) {
         </p>
       )}
 
-      <section className="mt-10">
+      <section id="espacios" className="mt-10">
         <h2 className="text-xl font-semibold">Tus espacios de trabajo</h2>
         {workspacesError ? (
           <p className="mt-4 text-sm text-red-700">No fue posible cargar los espacios de trabajo.</p>
@@ -233,8 +290,14 @@ export default async function DashboardPage({ searchParams }: Props) {
       </section>
 
       {!workspacesError ? workspaces?.map((workspace) => (
-        <section key={workspace.id} className="mt-10 rounded-xl border border-gray-200 p-6">
-          <h2 className="text-xl font-semibold">Entidades · {workspace.name}</h2>
+        <section id="entidades" key={workspace.id} className="mt-10 rounded-xl border border-gray-200 p-6">
+          <div className="cauce-workspace-heading">
+            <div>
+              <span className="cauce-dashboard-eyebrow">ESPACIO DE TRABAJO</span>
+              <h2>Entidades · {workspace.name}</h2>
+            </div>
+            <span className="cauce-workspace-indicator">Activo</span>
+          </div>
 
           {entitiesError ? (
             <p className="mt-3 text-sm text-red-700">No fue posible cargar las entidades.</p>
@@ -443,7 +506,8 @@ export default async function DashboardPage({ searchParams }: Props) {
         </section>
       )) : null}
 
-      <section className="mt-12 max-w-xl rounded-xl border border-gray-200 p-6">
+      <section id="crear-espacio" className="mt-12 max-w-xl rounded-xl border border-gray-200 p-6">
+        <span className="cauce-dashboard-eyebrow">CONFIGURACIÓN</span>
         <h2 className="text-xl font-semibold">Crear espacio de trabajo</h2>
         <p className="mt-2 text-sm text-gray-600">
           Puedes crear un espacio personal, familiar o empresarial.
@@ -468,6 +532,8 @@ export default async function DashboardPage({ searchParams }: Props) {
           </button>
         </form>
       </section>
+        </div>
+      </div>
     </main>
   );
 }
