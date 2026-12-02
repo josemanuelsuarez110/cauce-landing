@@ -7,16 +7,29 @@ function value(formData: FormData, key: string) {
   return String(formData.get(key) ?? "").trim();
 }
 
+function requireCaptchaToken(formData: FormData, destination: "/login" | "/registro") {
+  const captchaToken = value(formData, "captchaToken");
+  if (process.env.NODE_ENV === "production" && !captchaToken) {
+    redirect(`${destination}?error=captcha`);
+  }
+  return captchaToken;
+}
+
 export async function signInAction(formData: FormData) {
   const email = value(formData, "email").toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const captchaToken = requireCaptchaToken(formData, "/login");
 
   if (!email || !password || email.length > 254 || password.length > 128) {
     redirect("/login?error=credentials");
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+    ...(captchaToken ? { captchaToken } : {}),
+  });
 
   if (error) redirect("/login?error=credentials");
   redirect("/dashboard");
@@ -26,6 +39,7 @@ export async function signUpAction(formData: FormData) {
   const displayName = value(formData, "display_name");
   const email = value(formData, "email").toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const captchaToken = requireCaptchaToken(formData, "/registro");
 
   if (
     displayName.length < 2 ||
@@ -67,6 +81,7 @@ export async function signUpAction(formData: FormData) {
     options: {
       emailRedirectTo: redirectTo,
       data: { full_name: displayName },
+      ...(captchaToken ? { captchaToken } : {}),
     },
   });
 
