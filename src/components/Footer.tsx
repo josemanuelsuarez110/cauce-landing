@@ -13,7 +13,8 @@ export function Footer() {
             </p>
             <nav aria-label="Información" className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
               <a href="#aviso-riesgo" className="underline decoration-slate-600 underline-offset-4 transition-colors hover:text-white">Aviso de riesgo</a>
-              <a href="#privacidad" className="underline decoration-slate-600 underline-offset-4 transition-colors hover:text-white">Privacidad</a>
+              <a href="/privacidad" className="underline decoration-slate-600 underline-offset-4 transition-colors hover:text-white">Privacidad y datos</a>
+              <a href="/cookies" className="underline decoration-slate-600 underline-offset-4 transition-colors hover:text-white">Cookies</a>
               <a href="#seguridad" className="underline decoration-slate-600 underline-offset-4 transition-colors hover:text-white">Seguridad</a>
               <a href="/login" className="underline decoration-slate-600 underline-offset-4 transition-colors hover:text-white">Iniciar sesión</a>
               <a href="/registro" className="underline decoration-slate-600 underline-offset-4 transition-colors hover:text-white">Crear cuenta</a>
@@ -33,8 +34,8 @@ export function Footer() {
           <p id="aviso-riesgo">
             <strong className="text-slate-300">Aviso de riesgo.</strong> Esta experiencia no confirma productos, alianzas ni autorización para prestar servicios financieros en República Dominicana. Las proyecciones son hipotéticas, no constituyen asesoría financiera ni garantizan resultados. Cualquier inversión o ahorro sujeto a riesgo puede implicar pérdida de capital.
           </p>
-          <p id="privacidad">
-            <strong className="text-slate-300">Privacidad.</strong> El formulario de esta demostración no crea una inscripción ni una cuenta y la aplicación no tiene habilitada la recepción de registros. No introduzcas información personal o financiera real. El proveedor de alojamiento podría conservar registros técnicos de las solicitudes. Antes de habilitar la captación de datos se publicará una política de privacidad y se definirá el tratamiento y almacenamiento de la información.
+          <p>
+            <strong className="text-slate-300">Privacidad.</strong> Consulta la <a href="/privacidad" className="underline hover:text-white">política de privacidad</a> para conocer los datos tratados y ejercer tus derechos, y la <a href="/cookies" className="underline hover:text-white">política de cookies</a> para conocer las tecnologías utilizadas. No introduzcas información financiera real en la demostración.
           </p>
           <p>© {new Date().getFullYear()} CAUCE. Todos los derechos reservados.</p>
         </div>
