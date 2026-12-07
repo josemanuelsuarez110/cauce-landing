@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import { TurnstileField } from "@/components/TurnstileField";
 
 const REQUEST_TYPES = [
@@ -14,6 +15,7 @@ const REQUEST_TYPES = [
 export function PrivacyRequestForm() {
   const [state, setState] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,6 +41,7 @@ export function PrivacyRequestForm() {
       const result = await response.json() as { ok?: boolean; error?: string; reference?: string };
       if (!response.ok || !result.ok) throw new Error(result.error || "No se pudo enviar la solicitud.");
       form.reset();
+      setCaptchaKey((key) => key + 1);
       setState("success");
       setMessage(`Solicitud recibida. Referencia: ${result.reference}. La solicitud queda pendiente de verificación de identidad; no se ha eliminado ningún dato automáticamente.`);
     } catch (error) {
@@ -67,7 +70,7 @@ export function PrivacyRequestForm() {
         <label htmlFor="privacy-details" className="mb-1 block text-sm font-medium">Detalles (opcional)</label>
         <textarea id="privacy-details" name="details" rows={4} maxLength={1000} placeholder="Describe brevemente qué necesitas. No incluyas contraseñas ni datos financieros sensibles." className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3" />
       </div>
-      <TurnstileField />
+      <TurnstileField key={captchaKey} />
       <label className="flex items-start gap-3 text-sm leading-6">
         <input name="consent" type="checkbox" required className="mt-1" />
         <span>Autorizo el tratamiento de los datos incluidos en esta solicitud exclusivamente para verificar mi identidad, gestionar y responder esta petición.</span>
