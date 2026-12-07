@@ -40,6 +40,10 @@ export async function signUpAction(formData: FormData) {
   const email = value(formData, "email").toLowerCase();
   const password = String(formData.get("password") ?? "");
   const captchaToken = requireCaptchaToken(formData, "/registro");
+  const privacyConsent = value(formData, "privacy_consent") === "yes";
+  const marketingConsent = value(formData, "marketing_consent") === "yes";
+
+  if (!privacyConsent) redirect("/registro?error=privacy");
 
   if (
     displayName.length < 2 ||
@@ -74,13 +78,20 @@ export async function signUpAction(formData: FormData) {
     redirect("/registro?error=config");
   }
 
+  const consentedAt = new Date().toISOString();
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       emailRedirectTo: redirectTo,
-      data: { full_name: displayName },
+      data: {
+        full_name: displayName,
+        privacy_notice_version: "1.0",
+        privacy_consent_at: consentedAt,
+        marketing_consent: marketingConsent,
+        ...(marketingConsent ? { marketing_consent_at: consentedAt } : {}),
+      },
       ...(captchaToken ? { captchaToken } : {}),
     },
   });
