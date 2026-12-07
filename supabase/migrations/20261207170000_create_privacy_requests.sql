@@ -22,7 +22,7 @@ create index if not exists privacy_requests_email_created_at_idx
 alter table public.privacy_requests enable row level security;
 alter table public.privacy_requests force row level security;
 
-revoke all on table public.privacy_requests from anon, authenticated, service_role;
+revoke all on table public.privacy_requests from public, anon, authenticated, service_role;
 grant usage on schema public to service_role;
 grant insert, select, update on table public.privacy_requests to service_role;
 
@@ -44,7 +44,7 @@ create table if not exists public.user_privacy_consents (
 
 alter table public.user_privacy_consents enable row level security;
 alter table public.user_privacy_consents force row level security;
-revoke all on table public.user_privacy_consents from anon, authenticated, service_role;
+revoke all on table public.user_privacy_consents from public, anon, authenticated, service_role;
 grant select, insert, update on table public.user_privacy_consents to service_role;
 
 create or replace function public.capture_user_privacy_consent()
