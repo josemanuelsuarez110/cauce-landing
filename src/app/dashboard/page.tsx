@@ -145,6 +145,7 @@ export default async function DashboardPage({ searchParams }: Props) {
             </>
           ) : null}
 
+          <div className="cauce-sidebar-nav"><Link href="/privacidad" className="cauce-sidebar-link">Privacidad y datos personales</Link><Link href="/cookies" className="cauce-sidebar-link">Política de cookies</Link></div>
           <div className="cauce-sidebar-footer">
             <span className="cauce-sidebar-status" />
             Plataforma segura
