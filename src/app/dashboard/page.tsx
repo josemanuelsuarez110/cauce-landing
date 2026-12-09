@@ -27,8 +27,8 @@ const ENTITY_LABELS: Record<string, string> = {
 export default async function DashboardPage({ searchParams }: Props) {
   const params = await searchParams;
   const supabase = await createClient();
-  const { data: claimsData } = await supabase.auth.getClaims();
-  if (!claimsData?.claims?.sub) redirect("/login");
+  const { data: authData, error: authError } = await supabase.auth.getUser();
+  if (authError || !authData.user) redirect("/login");
 
   const { data: workspaces, error: workspacesError } = await supabase
     .from("workspaces")
@@ -41,7 +41,7 @@ export default async function DashboardPage({ searchParams }: Props) {
     ? await supabase
         .from("workspace_members")
         .select("workspace_id, role")
-        .eq("user_id", String(claimsData.claims.sub))
+        .eq("user_id", authData.user.id)
         .eq("status", "active")
         .in("workspace_id", workspaceIds)
     : { data: [], error: null };
@@ -92,6 +92,12 @@ export default async function DashboardPage({ searchParams }: Props) {
 
   const firstEntity = entities?.[0];
 
+  const { data: privacyAdmin } = await supabase
+    .from("privacy_admins")
+    .select("user_id")
+    .eq("user_id", authData.user.id)
+    .maybeSingle();
+
   return (
     <main className="cauce-dashboard mx-auto min-h-screen max-w-5xl px-6 py-12">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-6">
@@ -141,6 +147,15 @@ export default async function DashboardPage({ searchParams }: Props) {
                 <a href={`#mayor-${firstEntity.id}`} className="cauce-sidebar-link">Libro mayor</a>
                 <a href={`#estados-${firstEntity.id}`} className="cauce-sidebar-link">Estados financieros</a>
                 <a href={`#tesoreria-${firstEntity.id}`} className="cauce-sidebar-link">Tesorería</a>
+              </nav>
+            </>
+          ) : null}
+
+          {privacyAdmin ? (
+            <>
+              <div className="cauce-sidebar-caption">PRIVACIDAD</div>
+              <nav className="cauce-sidebar-nav" aria-label="Administración de privacidad">
+                <Link href="/dashboard/privacidad" className="cauce-sidebar-link">Solicitudes de privacidad</Link>
               </nav>
             </>
           ) : null}
