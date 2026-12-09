@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-const TYPES = new Set(["access", "rectification", "deletion", "communications_unsubscribe"]);
+const TYPES = new Set(["access", "rectification", "opposition", "deletion", "communications_unsubscribe"]);
 
 export async function submitPrivacyRequest(formData: FormData) {
   const type = String(formData.get("request_type") ?? "");
