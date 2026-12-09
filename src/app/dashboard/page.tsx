@@ -27,8 +27,8 @@ const ENTITY_LABELS: Record<string, string> = {
 export default async function DashboardPage({ searchParams }: Props) {
   const params = await searchParams;
   const supabase = await createClient();
-  const { data: claimsData } = await supabase.auth.getClaims();
-  if (!claimsData?.claims?.sub) redirect("/login");
+  const { data: authData, error: authError } = await supabase.auth.getUser();
+  if (authError || !authData.user) redirect("/login");
 
   const { data: workspaces, error: workspacesError } = await supabase
     .from("workspaces")
@@ -41,7 +41,7 @@ export default async function DashboardPage({ searchParams }: Props) {
     ? await supabase
         .from("workspace_members")
         .select("workspace_id, role")
-        .eq("user_id", String(claimsData.claims.sub))
+        .eq("user_id", authData.user.id)
         .eq("status", "active")
         .in("workspace_id", workspaceIds)
     : { data: [], error: null };
