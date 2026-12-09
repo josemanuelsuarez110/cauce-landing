@@ -2,8 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 function safeNextPath(value: string | null) {
-  // Solo se permite el destino interno requerido por el flujo de registro.
-  return value === "/dashboard" ? value : "/dashboard";
+  return value === "/restablecer-contrasena" ? value : "/dashboard";
 }
 
 export async function GET(request: NextRequest) {
