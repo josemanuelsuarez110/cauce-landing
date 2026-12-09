@@ -71,10 +71,11 @@ export async function requestPasswordResetAction(formData: FormData) {
   if (!redirectTo) redirect("/recuperar?error=config");
 
   const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(email, {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo,
     ...(captchaToken ? { captchaToken } : {}),
   });
+  if (error) redirect("/recuperar?error=submit");
 
   // Respuesta idéntica para cuentas existentes y no existentes.
   redirect("/recuperar?status=sent");
