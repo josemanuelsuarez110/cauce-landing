@@ -10,9 +10,9 @@ Estado: borrador operativo. Requiere revisión legal local antes de declararse p
 
 ## 2. Revisión y respuesta
 - El administrador autorizado revisa la bandeja en `/dashboard/privacidad`.
-- Estados permitidos: recibida, en revisión, respondida y cerrada.
+- Estados permitidos: recibida, en revisión, respondida y cerrada. Tipos: acceso, rectificación, oposición, eliminación y baja de comunicaciones.
 - El panel registra quién actualizó el estado y cuándo.
-- Objetivo operativo interno: responder en 15 días laborables. Este objetivo no modifica ni sustituye los plazos legales aplicables.
+- Las solicitudes de acceso se tramitan dentro del plazo máximo de cinco (5) días hábiles indicado en el artículo 12 de la Ley 172-13 para entidades que manejan bancos de datos. Las demás solicitudes se atienden dentro de los plazos legales aplicables. El objetivo operativo interno de 15 días laborables nunca amplía un plazo legal más breve; requiere validación legal local.
 - La respuesta sustantiva se comunica por el canal de contacto verificado y debe quedar documentada en el expediente operativo apropiado; el panel actual no almacena el contenido de la respuesta.
 
 ## 3. Acceso, rectificación y eliminación
