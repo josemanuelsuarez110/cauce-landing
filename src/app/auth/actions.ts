@@ -95,7 +95,7 @@ export async function updatePasswordAction(formData: FormData) {
   if (error) redirect("/restablecer-contrasena?error=update");
 
   // Revoca las demás sesiones después de cambiar la contraseña.
-  await supabase.auth.signOut({ scope: "global" });
+  await supabase.auth.signOut();
   redirect("/login?status=password-updated");
 }
 
