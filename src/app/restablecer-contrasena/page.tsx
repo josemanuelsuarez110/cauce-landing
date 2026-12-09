@@ -22,7 +22,7 @@ export default async function ResetPasswordPage({ searchParams }: Props) {
   return <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
     <h1 className="text-3xl font-semibold tracking-tight">Crear nueva contraseña</h1>
     <p className="mt-2 text-sm text-gray-600">La nueva contraseña debe tener al menos 12 caracteres.</p>
-    {params.error && <p role="alert" className="mt-5 rounded-lg border border-red-300 p-3 text-sm text-red-700">Las contraseñas deben coincidir y cumplir el mínimo de longitud. Si el enlace venció, solicita uno nuevo.</p>}
+    {params.error && <p role="alert" className="mt-5 rounded-lg border border-red-300 p-3 text-sm text-red-700">{params.error === "validation" ? "Las contraseñas deben coincidir y tener al menos 12 caracteres." : "No se pudo actualizar la contraseña. Si el enlace venció, solicita uno nuevo."}</p>}
     <form action={updatePasswordAction} className="mt-8 space-y-5">
       <div><label htmlFor="password" className="mb-2 block text-sm font-medium">Nueva contraseña</label><input id="password" name="password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} className="w-full rounded-lg border border-gray-300 px-3 py-3" /></div>
       <div><label htmlFor="password_confirmation" className="mb-2 block text-sm font-medium">Confirmar contraseña</label><input id="password_confirmation" name="password_confirmation" type="password" autoComplete="new-password" required minLength={12} maxLength={128} className="w-full rounded-lg border border-gray-300 px-3 py-3" /></div>
