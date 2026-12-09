@@ -17,7 +17,8 @@ const STATUS_LABELS: Record<string, string> = {
 
 const TYPE_LABELS: Record<string, string> = {
   access: "Acceso o copia de datos",
-  rectification: "Rectificación",\n  opposition: "Oposición al tratamiento",
+  rectification: "Rectificación",
+  opposition: "Oposición al tratamiento",
   deletion: "Eliminación",
   communications_unsubscribe: "Baja de comunicaciones",
 };
