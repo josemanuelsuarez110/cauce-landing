@@ -26,7 +26,7 @@ export function Footer() {
         </div>
         <div className="mt-12 space-y-4 border-t border-slate-800 pt-7 text-xs leading-relaxed text-slate-400">
           <p id="aviso-riesgo"><strong className="text-slate-300">Aviso de riesgo.</strong> Esta experiencia no confirma productos, alianzas ni autorización para prestar servicios financieros en República Dominicana. Las proyecciones son hipotéticas, no constituyen asesoría financiera ni garantizan resultados.</p>
-          <p><strong className="text-slate-300">Datos personales.</strong> CAUCE permite crear cuentas de acceso y puede tratar datos de perfil, autenticación y datos que el usuario introduzca en el entorno de demostración. Consulta la <a className="underline" href="/privacidad">política de privacidad provisional</a> y la <a className="underline" href="/cookies">política de cookies</a>. La identidad legal y el contacto oficial de privacidad están pendientes de confirmación.</p>
+          <p><strong className="text-slate-300">Datos personales.</strong> CAUCE permite crear cuentas de acceso y puede tratar datos de perfil, autenticación y datos que el usuario introduzca en el entorno de demostración. Consulta la <a className="underline" href="/privacidad">política de privacidad provisional</a> y la <a className="underline" href="/cookies">política de cookies</a>. Responsable: JOSE MANUEL SUAREZ. Contacto de privacidad: <a className="underline" href="mailto:josemanlsuareztoribio@gmail.com">josemanlsuareztoribio@gmail.com</a>.</p>
           <p>© {new Date().getFullYear()} CAUCE. Todos los derechos reservados.</p>
         </div>
       </div>
